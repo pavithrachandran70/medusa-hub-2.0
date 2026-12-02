@@ -1,3 +1,3 @@
 # Child tickets
 
-_Deferred until scrum_master writes breakdown stories and syncs them to the tracker._
+_Created in the tracker from breakdown.md once the specs are approved._

@@ -32,7 +32,7 @@
       "why": "The ticket says 'storefront' but the repo is the Medusa monorepo with no storefront package, and the behaviour on the comparison page needs product sign-off.",
       "instructions": "",
       "auto": false,
-      "status": "pending",
+      "status": "done",
       "rerun": false
     },
     {
@@ -41,7 +41,7 @@
       "why": "The feature adds a new page, shared comparison state that survives reloads, and a data source for variants and availability across several UI entry points.",
       "instructions": "Decide where the comparison UI lives. Define the client state and browser-storage schema (key name, shape, versioning). Decide how product data is fetched for the comparison page and whether the existing Store API already returns variants and availability or needs additions.",
       "auto": false,
-      "status": "pending",
+      "status": "done",
       "rerun": false
     },
     {
@@ -50,7 +50,7 @@
       "why": "The work splits into stories a developer would pick up separately: comparison state and persistence, Compare buttons on cards and detail pages, and the comparison page.",
       "instructions": "Order the stories so the state and persistence layer comes first, then the buttons, then the comparison page with remove and Clear All.",
       "auto": false,
-      "status": "pending",
+      "status": "done",
       "rerun": false
     },
     {
