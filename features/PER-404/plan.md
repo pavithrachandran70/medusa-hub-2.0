@@ -12,7 +12,7 @@ A customer-facing product comparison feature (Compare buttons, a comparison page
 
 ## Steps
 
-1. [ ] **analyst (requirements)** — The ticket needs Given/When/Then requirements covering the 4-product limit, duplicate prevention, remove and Clear All, and persistence.
+1. [x] **analyst (requirements)** — The ticket needs Given/When/Then requirements covering the 4-product limit, duplicate prevention, remove and Clear All, and persistence.
    - focus: Cover the edge cases: adding a fifth product, adding a duplicate, a persisted product that is no longer available, and an empty comparison page. Note that the repo map shows no storefront package, so record where the storefront lives as an open question.
 2. [ ] **tpm_gate (review)** — The ticket says 'storefront' but the repo is the Medusa monorepo with no storefront package, and the behaviour on the comparison page needs product sign-off.
 3. [ ] **architect (hld)** — The feature adds a new page, shared comparison state that survives reloads, and a data source for variants and availability across several UI entry points.
