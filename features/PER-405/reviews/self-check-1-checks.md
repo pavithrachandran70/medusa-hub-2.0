@@ -1,0 +1,24 @@
+## Checks
+
+- **Test counts:** I compared breakdown test counts with each story's Tests section: Story 1 has 14, Story 2 has 13, Story 3 has 7 and Story 4 has 11. They match, and each list matches in content.
+- **Acceptance-criteria coverage:** Ticket AC1–AC8 map to stories 1–4 in the breakdown, the stories and the tech stub, with the same wording and the same limit of 4 everywhere.
+- **Key and fields:** The key `medusa_compare_products`, the `{version:1, ids}` shape and the field list are identical in the HLD, the tech stub and Stories 1 and 2.
+- **Duplicate at the limit (AC3):** I walked a duplicate add at 4 products through `add` as planned. It checks duplicate before limit, so it returns `duplicate`. Story 1 test 4 and Story 3 test 5 agree.
+- **Story 1 tests:**
+  - Each test follows its own store code, including the write counts and the `storage` event path (an unrelated key is ignored, the target key notifies once).
+  - The fakes record writes and expose data, and the throwing-storage fake works with `createCompareStore`.
+  - Invalid-data cases and the dedupe-then-cut-to-4 case give the expected values.
+- **Story 2 tests:**
+  - Test 3 gives `from: false` for equal prices of 10 and `from: true` for 25 against 10.
+  - `variants: null` is handled by `?? []`.
+  - A missing `inventory_quantity` with `manage_inventory: true` is unavailable.
+  - Order, `missingIds`, the empty-ids case and the rejection case all follow the planned code.
+- **Story 3 tests:** Walked through the shared `compareStore`: the `beforeEach` clear resets it, and the click results map to `limitReached`. The label substring checks ("Compare" vs "Added to compare") work.
+- **Story 4 effect and tests:**
+  - The effect fetches only uncached ids, so a removal makes no new request. That matches test 7's single-call assertion.
+  - The `remove` calls for missing ids lead to a rerun with nothing to fetch, so there is no loop.
+  - The failed-request path keeps storage unchanged. The retry path refetches the missing ids.
+  - Test 8 re-adds from the cache with no extra fetch, and test 11 remounts on the same fake storage and gets the same order.
+- **Signature changes:** No existing function changes signature. Every function is new, and each caller is named.
+- **Existing code:** Nothing in `repo-file` contradicts what the documents say about existing code. The root jest transform matching only `.ts`/`.js` is stated correctly, and the documents tell the dev to verify the storefront runner.
+- **Storefront location:** No visible tree shows a storefront, a product card or a detail page. The tree and outline are truncated, so I cannot tell whether one exists. All documents state this consistently as a risk and a verify step, so I treat it as a note.
