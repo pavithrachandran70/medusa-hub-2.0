@@ -1,0 +1,24 @@
+2026-12-02T09:08:12.620176+00:00 heartbeat triage
+2026-12-02T09:08:20.028703+00:00 triage llm model=claude-sonnet-5-5 in=83 out=4 cache_read=0 cache_write=0 usd=0.000206
+2026-12-02T09:08:22.860192+00:00 triage llm model=claude-sonnet-5-5 in=13552 out=208 cache_read=0 cache_write=0 usd=0.029184
+2026-12-02T09:08:26.148420+00:00 triage llm model=claude-sonnet-5-5 in=13592 out=305 cache_read=0 cache_write=0 usd=0.030234
+2026-12-02T09:08:52.883742+00:00 heartbeat triage
+2026-12-02T09:09:00.495066+00:00 triage llm model=claude-sonnet-5-5 in=83 out=4 cache_read=0 cache_write=0 usd=0.000206
+2026-12-02T09:09:03.185260+00:00 triage llm model=claude-sonnet-5-5 in=13552 out=240 cache_read=0 cache_write=0 usd=0.029504
+2026-12-02T09:09:08.981681+00:00 triage llm model=claude-sonnet-5-5 in=13592 out=563 cache_read=0 cache_write=0 usd=0.032814
+2026-12-02T09:11:36.399003+00:00 heartbeat triage
+2026-12-02T09:11:46.061209+00:00 triage llm model=claude-sonnet-5-5 in=83 out=4 cache_read=0 cache_write=0 usd=0.000206
+2026-12-02T09:11:46.068186+00:00 heartbeat triage
+2026-12-02T09:11:47.111710+00:00 triage llm model=claude-sonnet-5-5 in=83 out=4 cache_read=0 cache_write=0 usd=0.000206
+2026-12-02T09:11:47.128951+00:00 heartbeat planner
+2026-12-02T09:12:03.685545+00:00 planner llm model=claude-sonnet-5-5 in=13551 out=1934 cache_read=0 cache_write=5943 usd=0.061299
+2026-12-02T09:14:31.348279+00:00 heartbeat analyst
+2026-12-02T09:14:31.348416+00:00 node start analyst
+2026-12-02T09:14:31.352772+00:00 heartbeat analyst
+2026-12-02T09:14:49.624309+00:00 analyst llm model=claude-sonnet-5-5 in=1355 out=1774 cache_read=0 cache_write=24886 usd=0.082665
+2026-12-02T09:14:49.637177+00:00 heartbeat analyst
+2026-12-02T09:14:56.961076+00:00 analyst llm model=claude-sonnet-5-5 in=3060 out=804 cache_read=24886 cache_write=0 usd=0.019137
+2026-12-02T09:14:56.966104+00:00 node end analyst waiting=None
+2026-12-02T09:14:56.982729+00:00 heartbeat tpm_gate
+2026-12-02T09:14:56.983081+00:00 node start tpm_gate
+2026-12-02T09:15:10.281052+00:00 node end tpm_gate waiting=tpm_review

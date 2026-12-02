@@ -1,0 +1,171 @@
+{
+  "schema_version": 1,
+  "key": "PER-404",
+  "source": "llm",
+  "summary": "A customer-facing product comparison feature (Compare buttons, a comparison page, and a selection that persists across visits) that splits into several separately buildable stories, so it gets the architecture loop.",
+  "track_hint": "standard",
+  "loop": "feature_with_architecture",
+  "delivery": "delivery",
+  "pr_fix": [
+    "pr_fix_minor",
+    "pr_fix_moderate"
+  ],
+  "loops": [
+    "feature_with_architecture",
+    "delivery",
+    "pr_fix_minor",
+    "pr_fix_moderate"
+  ],
+  "steps": [
+    {
+      "node": "analyst",
+      "activity": "requirements",
+      "why": "The ticket needs Given/When/Then requirements covering the 4-product limit, duplicate prevention, remove and Clear All, and persistence.",
+      "instructions": "Cover the edge cases: adding a fifth product, adding a duplicate, a persisted product that is no longer available, and an empty comparison page. Note that the repo map shows no storefront package, so record where the storefront lives as an open question.",
+      "auto": false,
+      "status": "done",
+      "rerun": false
+    },
+    {
+      "node": "tpm_gate",
+      "activity": "review",
+      "why": "The ticket says 'storefront' but the repo is the Medusa monorepo with no storefront package, and the behaviour on the comparison page needs product sign-off.",
+      "instructions": "",
+      "auto": false,
+      "status": "pending",
+      "rerun": false
+    },
+    {
+      "node": "architect",
+      "activity": "hld",
+      "why": "The feature adds a new page, shared comparison state that survives reloads, and a data source for variants and availability across several UI entry points.",
+      "instructions": "Decide where the comparison UI lives. Define the client state and browser-storage schema (key name, shape, versioning). Decide how product data is fetched for the comparison page and whether the existing Store API already returns variants and availability or needs additions.",
+      "auto": false,
+      "status": "pending",
+      "rerun": false
+    },
+    {
+      "node": "scrum_master",
+      "activity": "breakdown",
+      "why": "The work splits into stories a developer would pick up separately: comparison state and persistence, Compare buttons on cards and detail pages, and the comparison page.",
+      "instructions": "Order the stories so the state and persistence layer comes first, then the buttons, then the comparison page with remove and Clear All.",
+      "auto": false,
+      "status": "pending",
+      "rerun": false
+    },
+    {
+      "node": "designer",
+      "activity": "lld",
+      "why": "Each story needs a file plan, since the storefront location and component structure are not obvious from the repo.",
+      "instructions": "",
+      "auto": false,
+      "status": "pending",
+      "rerun": false
+    },
+    {
+      "node": "test_architect",
+      "activity": "tests",
+      "why": "The acceptance criteria have edge cases worth pinning as tests: max 4, no duplicates, removal, Clear All, and persistence on reload.",
+      "instructions": "",
+      "auto": false,
+      "status": "pending",
+      "rerun": false
+    },
+    {
+      "node": "merge_pack",
+      "activity": "pack",
+      "why": "Loop feature_with_architecture: Deterministic merged_plan.md from ordered specs and story summaries.",
+      "instructions": "",
+      "auto": true,
+      "status": "pending",
+      "rerun": false
+    },
+    {
+      "node": "critic",
+      "activity": "consistency_check",
+      "why": "Requirements, HLD, stories and tests must agree on the 4-product limit and the persistence behaviour.",
+      "instructions": "",
+      "auto": false,
+      "status": "pending",
+      "rerun": false
+    },
+    {
+      "node": "architect_gate",
+      "activity": "review",
+      "why": "Human approval of specs and this plan before Dev.",
+      "instructions": "",
+      "auto": true,
+      "status": "pending",
+      "rerun": false
+    },
+    {
+      "node": "dev",
+      "activity": null,
+      "why": "Loop delivery.",
+      "instructions": "",
+      "auto": true,
+      "status": "pending",
+      "rerun": false
+    },
+    {
+      "node": "pre_pr_qa",
+      "activity": null,
+      "why": "Loop delivery.",
+      "instructions": "",
+      "auto": true,
+      "status": "pending",
+      "rerun": false
+    },
+    {
+      "node": "open_pr",
+      "activity": null,
+      "why": "Loop delivery.",
+      "instructions": "",
+      "auto": true,
+      "status": "pending",
+      "rerun": false
+    },
+    {
+      "node": "pr_review",
+      "activity": null,
+      "why": "Loop delivery.",
+      "instructions": "",
+      "auto": true,
+      "status": "pending",
+      "rerun": false
+    },
+    {
+      "node": "merge",
+      "activity": null,
+      "why": "Loop delivery.",
+      "instructions": "",
+      "auto": true,
+      "status": "pending",
+      "rerun": false
+    }
+  ],
+  "skipped": [],
+  "suggested_roles": [],
+  "suggested_loops": [],
+  "checks": [
+    {
+      "line": "N1",
+      "applies": false,
+      "why": "The ticket is not one story inside one component with unchanged interfaces: it adds a new page, Compare buttons in several places, and persisted comparison state, which split into separate stories.",
+      "feedback_id": ""
+    }
+  ],
+  "notes": [],
+  "created_at": "2026-12-02T09:12:03.692133+00:00",
+  "version": 1,
+  "trigger": "ticket",
+  "gate": null,
+  "feedback": [],
+  "feedback_errors": [],
+  "seen_feedback_ids": [],
+  "change_summary": "",
+  "changes": null,
+  "addressed": [],
+  "unresolved_questions": [],
+  "requires_review": true
+}
