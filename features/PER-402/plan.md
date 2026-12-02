@@ -12,7 +12,7 @@ A small client-side fix in the admin dashboard: invalidate the inventory item le
 
 ## Steps
 
-1. [ ] **analyst (inline_story)** — The ticket is already specific, so one inline story with acceptance criteria and tech notes is enough for Dev to code from.
+1. [x] **analyst (inline_story)** — The ticket is already specific, so one inline story with acceptance criteria and tech notes is enough for Dev to code from.
    - focus: Keep the story to the batch inventory location levels mutation in the admin dashboard. It should invalidate the inventory item levels query keys on success so the Locations table refreshes without a manual reload. Include the regression test for cache invalidation as part of the story, and make clear that no backend, API or schema change is involved.
 2. [ ] **architect_gate (review)** _(auto)_ — Human approval of specs and this plan before Dev.
 3. [ ] **dev** _(auto)_ — Loop delivery.
