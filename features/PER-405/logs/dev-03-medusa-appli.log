@@ -1,0 +1,15 @@
+I'll start by reading the story and the repo code context so the change stays scoped to PER-405 story 03.
+The story adds a Compare button on product cards and the product page. I'll look for the storefront and the Story 1 compare hook before changing anything.
+The compare list from Story 1 is in place. There is no product card or product detail page in this repo, so I’ll add the Compare button and its tests, and leave those missing screens unwired.
+The Compare button is in place and its five tests pass. The product card and the product detail page are not in this repo, so the button is not mounted on those screens.
+
+`storefront/` only contains the compare list from Stories 1 and 2. A search found no product card component and no customer product detail page, which is the block described as HLD Risk 1. Tests 6 and 7 need those components, so they were not added.
+
+**Added**
+
+- `storefront/src/components/compare/compare-button.tsx` — calls `useCompare().add` and `has`. The label is "Compare" or "Added to compare", and a click shows "You can compare up to 4 products…" only when `add` returns `limit_reached`.
+- `storefront/src/components/compare/__tests__/compare-button.spec.tsx` — the five button cases (empty state, add, limit, duplicate, duplicate at 4).
+
+**Tests**
+
+`CompareButton`: 5 passed. The storefront has no test runner of its own, and the root Jest transform does not compile `.tsx`, so these ran with a temporary jsdom config. The root `package.json`, `jest.config.js`, and `define_jest_config.js` were left unchanged.
