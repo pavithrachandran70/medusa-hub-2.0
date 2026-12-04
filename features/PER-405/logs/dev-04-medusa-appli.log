@@ -1,0 +1,15 @@
+I'll start by reading the story and the repo code context so the change stays scoped to what PER-405 asks for.
+The story adds a comparison page that only reads the existing compare list and product loader. I'll check whether a storefront and those helpers already exist before writing the page.
+The compare list and product loader are already in `storefront/`. There is no region or SDK setup in that tree, so the page will read the storefront’s stored region and the JS SDK only when it is opened without test dependencies.
+The comparison page is in place and reads the existing compare list and product loader. It does not change the list, the loader, or the backend.
+
+**Added**
+
+- `storefront/src/pages/compare/index.tsx` — `ComparePage` shows one column per stored product, in list order. Each column shows the image, title, price, variants, and availability, including "Unavailable" and "No variants". Remove drops that product from the page and the list. Clear All empties the list and shows "No products selected for comparison…". A failed load shows one alert with Try again and leaves the stored list unchanged. Products the store no longer has are removed from the list with no error.
+- `storefront/src/__tests__/compare-page.spec.tsx` — the 11 page cases.
+
+There is no storefront router in this repo, so nothing mounts the page yet. Opened without test dependencies, it uses the region id already stored under `region_id` and `@medusajs/js-sdk`'s `sdk.store.product`. It does not invent a region id. When `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY` is set, that key is configured on the SDK. The storefront is not a published package, so there is no changeset.
+
+**Tests**
+
+`ComparePage`: 11 passed. The root Jest config only transforms `.ts` and `.js`, so these `.tsx` tests ran with jsdom and the testing-library matchers. There is no storefront app to open in a browser.
