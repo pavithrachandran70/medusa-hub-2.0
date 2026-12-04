@@ -13,3 +13,16 @@ There is no storefront router in this repo, so nothing mounts the page yet. Open
 **Tests**
 
 `ComparePage`: 11 passed. The root Jest config only transforms `.ts` and `.js`, so these `.tsx` tests ran with jsdom and the testing-library matchers. There is no storefront app to open in a browser.
+I'll start by reading the story, the code context, and the storefront skill so the empty-state fix matches how this app loads comparison data.
+The review says the page looks up a region before it can render the empty state. I'll check the comparison page and how the storefront reads the region so the lookup only runs when products need fetching.
+The comparison page still resolves the region from the render path on the reviewed branch. I'll move that lookup into the fetch effect and only run it when there are product ids to load.
+The comparison page now shows its empty state without a stored region. A fresh browser or a server render no longer crashes when the list is empty.
+
+`ComparePage` was calling `getDefaultDeps()` while rendering. That lookup throws when `region_id` is missing from `localStorage`, and it also throws on the server because `window` is undefined. The region and the store client are resolved only inside the fetch effect, and only when there are product ids to load. An empty list renders the empty-state message and no columns. If the list has ids but no region, the page shows the load error and the retry control, and the stored list stays as it is.
+
+Storefront compare tests: 4 suites, 45 tests, all passed. There is no storefront app server in this repo, so this was verified through those tests rather than in a browser.
+
+Files changed:
+
+- `storefront/src/pages/compare/index.tsx`
+- `storefront/src/__tests__/compare-page.spec.tsx`
