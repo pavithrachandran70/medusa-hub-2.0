@@ -1,20 +1,20 @@
 ---
 schema_version: 1
 key: PER-405
-status: waiting_architect_review
-current_node: architect_gate
+status: in_development
+current_node: dev
 track: standard
 involved_repos:
 - medusa-appli
 depends_on: []
 owner: pavc
-lease_until: '2026-12-04T10:20:04.871414+00:00'
-revision: 16
+lease_until: '2026-12-06T13:08:36.851622+00:00'
+revision: 498
 hub_sha: null
 ticket_hash: 70787d0be2e6d8e6
 jira_hash: 70787d0be2e6d8e6
-tpm_approved: false
-specs_locked: false
+tpm_approved: true
+specs_locked: true
 skills_lock:
   bmad: 1cbcfa272fe65787c06a1fa164a901f46117cca7
 stories:
@@ -22,7 +22,11 @@ stories:
 - 02-medusa-appli
 - 03-medusa-appli
 - 04-medusa-appli
-child_ticket_keys: []
+child_ticket_keys:
+- PER-406
+- PER-407
+- PER-408
+- PER-409
 critic_iterations: 1
 dev_retries: 0
 pr_revision_rounds: 0
@@ -30,14 +34,14 @@ gate_rounds: {}
 pr_ids:
   hub_arch: '12'
   hub: '12'
-waiting_for: architect_review
+waiting_for: null
 pending_merge_gate: null
 tokens_in: 469053
 tokens_out: 111097
 cost_anthropic_usd: 3.331198
-cursor_tokens_in: 0
-cursor_tokens_out: 0
-cursor_cache_read_tokens: 0
+cursor_tokens_in: 92282
+cursor_tokens_out: 42914
+cursor_cache_read_tokens: 2315008
 cursor_cache_write_tokens: 0
 history:
 - node: triage
@@ -84,6 +88,39 @@ history:
 - node: architect_gate
   note: awaiting human hub PR approval
   at: '2026-12-02T10:51:37.567081+00:00'
+- node: catch_up
+  note: "hub comments \u2192 planner revision"
+  at: '2026-12-02T11:32:28.580865+00:00'
+- node: architect_gate
+  note: approved via hub PR (reconcile)
+  at: '2026-12-04T13:08:36.836763+00:00'
+- node: architect_gate
+  note: "forge unlocked architect_review \u2192 resume"
+  at: '2026-12-04T13:08:36.851673+00:00'
+- node: dev
+  note: 'sub-issues created from the approved breakdown: PER-406, PER-407, PER-408,
+    PER-409'
+  at: '2026-12-04T13:08:48.299048+00:00'
+- node: dev
+  note: starting
+  at: '2026-12-04T13:08:48.299092+00:00'
+- node: dev
+  note: 'not checked before PR, commands empty in project.yaml: repos.medusa-appli.commands.test,
+    repos.medusa-appli.commands.lint'
+  at: '2026-12-04T13:08:48.299122+00:00'
+- node: catch_up
+  note: manual commit 879a6de0605004ef571ba89d7648d53148aba89f
+  at: '2026-12-04T13:10:17.880700+00:00'
+- node: dev
+  note: starting
+  at: '2026-12-04T13:10:24.384413+00:00'
+- node: dev
+  note: 'not checked before PR, commands empty in project.yaml: repos.medusa-appli.commands.test,
+    repos.medusa-appli.commands.lint'
+  at: '2026-12-04T13:10:24.384433+00:00'
+- node: dev
+  note: done 01-medusa-appli
+  at: '2026-12-04T13:20:17.931994+00:00'
 ---
 
 # Feature state

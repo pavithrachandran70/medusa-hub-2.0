@@ -56,3 +56,12 @@
 2026-12-02T10:51:25.665997+00:00 heartbeat architect_gate
 2026-12-02T10:51:25.666101+00:00 node start architect_gate
 2026-12-02T10:51:37.567183+00:00 node end architect_gate waiting=architect_review
+2026-12-04T13:08:39.984029+00:00 heartbeat dev
+2026-12-04T13:08:39.984259+00:00 node start dev
+2026-12-04T13:08:56.714094+00:00 dev cursor 01-medusa-appli attempt=1
+2026-12-04T13:10:24.383981+00:00 heartbeat dev
+2026-12-04T13:10:24.384103+00:00 node start dev
+2026-12-04T13:10:26.750176+00:00 dev cursor 01-medusa-appli attempt=1
+2026-12-04T13:20:17.108642+00:00 dev cursor 01-medusa-appli usage model=Grok 4.7 256K High in=92282 out=42914 cache_read=2315008 cache_write=0 ms=584896
+2026-12-04T13:20:17.113476+00:00 warning: no test command configured for medusa-appli; verification skipped
+2026-12-04T13:20:17.116211+00:00 dev verify 01-medusa-appli PASS attempt=1

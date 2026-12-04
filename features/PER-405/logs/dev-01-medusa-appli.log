@@ -1,0 +1,15 @@
+I'll start by reading the story and the code context so the change stays limited to what PER-405 asks for.
+I'll start by reading the story and the code context so I implement only what PER-405 story 01 asks for.
+The story is storefront-only compare-list logic. I'll confirm whether a storefront already exists and how its tests are run before adding the files.
+No storefront or product card exists, so the new compare logic belongs under `storefront/`. I'll check how lint treats that path before adding the files.
+There is no storefront or product card in this repo, and the admin UI is React. I'll add the compare list under `storefront/` and cover it with the story's tests.
+The comparison list is now browser-side logic under `storefront/`, with a limit of 4, duplicate checks, and `localStorage` persistence. This repo has no storefront and no product card, so the new files sit at the paths in the story. The admin app is React, so the hook uses `useSyncExternalStore`.
+
+`storefront/src/lib/compare/__tests__/compare-store.spec.ts`: 14 tests passed. The root Jest projects only cover `packages/`, and this worktree has no `node_modules`, so the spec was run with the repo's `@swc/jest` config directly. `yarn test` will not pick it up until a storefront test project exists.
+
+Files changed:
+
+- `storefront/src/lib/compare/constants.ts` — `COMPARE_LIMIT` (4) and `COMPARE_STORAGE_KEY`
+- `storefront/src/lib/compare/compare-store.ts` — add, remove, clear, persistence, and cross-tab `storage` events
+- `storefront/src/lib/compare/use-compare.tsx` — `useCompare()` for components
+- `storefront/src/lib/compare/__tests__/compare-store.spec.ts` — the 14 store tests
