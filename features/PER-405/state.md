@@ -1,15 +1,15 @@
 ---
 schema_version: 1
 key: PER-405
-status: in_development
-current_node: dev
+status: pr_reviewed
+current_node: pr_review
 track: standard
 involved_repos:
 - medusa-appli
 depends_on: []
 owner: pavc
 lease_until: '2026-12-06T13:08:36.851622+00:00'
-revision: 507
+revision: 510
 hub_sha: null
 ticket_hash: 70787d0be2e6d8e6
 jira_hash: 70787d0be2e6d8e6
@@ -35,11 +35,11 @@ pr_ids:
   hub_arch: '12'
   hub: '12'
   medusa-appli: '2'
-waiting_for: null
+waiting_for: feature_pr_human
 pending_merge_gate: null
-tokens_in: 772182
-tokens_out: 150073
-cost_anthropic_usd: 5.251635
+tokens_in: 811879
+tokens_out: 152098
+cost_anthropic_usd: 5.355911
 cursor_tokens_in: 614965
 cursor_tokens_out: 171593
 cursor_cache_read_tokens: 13513088
@@ -182,6 +182,27 @@ history:
 - node: dev
   note: done 04-medusa-appli
   at: '2026-12-04T13:58:25.619235+00:00'
+- node: pre_pr_qa
+  note: report written
+  at: '2026-12-04T13:58:29.283150+00:00'
+- node: open_pr
+  note: push medusa-appli ok
+  at: '2026-12-04T13:58:37.523862+00:00'
+- node: pr_review
+  note: still_open medusa-appli:4800553007
+  at: '2026-12-04T13:58:45.148043+00:00'
+- node: pr_review
+  note: post-fix re-review (auto_fix=False)
+  at: '2026-12-04T13:58:45.148559+00:00'
+- node: pr_review
+  note: 'cross-repo check medusa-appli: no contract used by other repos is touched'
+  at: '2026-12-04T13:58:46.507954+00:00'
+- node: pr_review
+  note: diff loaded medusa-appli chars=51069
+  at: '2026-12-04T13:58:47.509099+00:00'
+- node: pr_review
+  note: awaiting feature_pr_human
+  at: '2026-12-04T13:59:07.022742+00:00'
 ---
 
 # Feature state
