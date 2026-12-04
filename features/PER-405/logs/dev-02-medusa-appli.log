@@ -1,0 +1,15 @@
+I'll start by reading the story and the code context so the implementation stays inside what PER-405 asks for.
+The story is a storefront loader with tests and no backend changes. I'll locate the real storefront root and confirm the product list API before writing it.
+The storefront already lives at `storefront/`, and the store product list API matches the loader’s query and header shape. I’ll add the loader and its tests there.
+The comparison loader is in place under the existing `storefront/` tree. It loads store products for the ids Story 1 stores, and it does not change the backend or Story 1.
+
+`fetchCompareProducts` calls `client.list` the same way `sdk.store.product.list` calls `GET /store/products`: an `id` filter, `region_id`, `limit`, the field list, and `x-publishable-api-key` only when a publishable key is passed. Products come back in the requested order. Missing ids are reported and the rest of the list is still returned. A failed request rejects with the same error. Availability is true when any variant has inventory turned off, allows backorder, or has a quantity above zero. A product with no variants is returned as unavailable.
+
+**Files changed**
+
+- `storefront/src/lib/compare/fetch-compare-products.ts`
+- `storefront/src/lib/compare/__tests__/fetch-compare-products.spec.ts`
+
+**Tests**
+
+13 passed in `fetch-compare-products.spec.ts`. This worktree has no `node_modules`, so Jest ran with the install from the PER-383 worktree and `@swc/jest`.

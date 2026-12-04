@@ -9,7 +9,7 @@ involved_repos:
 depends_on: []
 owner: pavc
 lease_until: '2026-12-06T13:08:36.851622+00:00'
-revision: 498
+revision: 499
 hub_sha: null
 ticket_hash: 70787d0be2e6d8e6
 jira_hash: 70787d0be2e6d8e6
@@ -39,9 +39,9 @@ pending_merge_gate: null
 tokens_in: 469053
 tokens_out: 111097
 cost_anthropic_usd: 3.331198
-cursor_tokens_in: 92282
-cursor_tokens_out: 42914
-cursor_cache_read_tokens: 2315008
+cursor_tokens_in: 162353
+cursor_tokens_out: 59619
+cursor_cache_read_tokens: 3426560
 cursor_cache_write_tokens: 0
 history:
 - node: triage
@@ -121,6 +121,9 @@ history:
 - node: dev
   note: done 01-medusa-appli
   at: '2026-12-04T13:20:17.931994+00:00'
+- node: dev
+  note: done 02-medusa-appli
+  at: '2026-12-04T13:24:44.552591+00:00'
 ---
 
 # Feature state
