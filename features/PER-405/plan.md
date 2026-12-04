@@ -2,11 +2,11 @@
 
 - made from: ticket
 - source: LLM planner
-- plan review: yes
+- needs plan review: yes
 - track hint: standard
 - loop: feature_with_architecture
 - delivery: delivery
-- PR auto-fix: pr_fix_minor, pr_fix_moderate. A person reviews other comments.
+- PR fixes run automatically: pr_fix_minor, pr_fix_moderate (other PR comments go to a person)
 
 Product comparison adds a new storefront page, a new Compare action and stored browser state, so the loop with an HLD fits.
 
@@ -24,10 +24,10 @@ Product comparison adds a new storefront page, a new Compare action and stored b
    - focus: Map the tests 1:1 to the 8 acceptance criteria. Include a test for a fifth product, a repeated add, and a reload that keeps the selection.
 6. [x] **merge_pack (pack)** _(auto)_ — Loop feature_with_architecture: Deterministic merged_plan.md from ordered specs and story summaries.
 7. [x] **critic (consistency_check)** — Several spec documents must agree on the limit, the storage key and the displayed fields.
-8. [ ] **architect_gate (review)** _(auto)_ — Human approval of specs and this plan before Dev.
-9. [ ] **dev** _(auto)_ — Loop delivery.
-10. [ ] **pre_pr_qa** _(auto)_ — Loop delivery.
-11. [ ] **open_pr** _(auto)_ — Loop delivery.
+8. [x] **architect_gate (review)** _(auto)_ — Human approval of specs and this plan before Dev.
+9. [x] **dev** _(auto)_ — Loop delivery.
+10. [x] **pre_pr_qa** _(auto)_ — Loop delivery.
+11. [x] **open_pr** _(auto)_ — Loop delivery.
 12. [ ] **pr_review** _(auto)_ — Loop delivery.
 13. [ ] **merge** _(auto)_ — Loop delivery.
 

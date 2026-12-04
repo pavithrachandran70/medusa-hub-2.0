@@ -12,6 +12,11 @@ This story adds the dedicated page that shows the selected products side by side
 - Confirm the UI framework before writing the page. React and `.tsx` are assumed, as in `packages/admin/dashboard`.
 - If no storefront exists, this story is blocked (HLD Risk 1).
 
+**Clarification from PR review (comment 4800553007).** The first version of `ComparePage` called `getDefaultDeps()` before rendering anything. `getDefaultDeps()` threw when no `region_id` was in `localStorage`, and during server rendering, when `window` is undefined. With default props the page crashed instead of showing the empty state, even with an empty list. That broke AC4 (empty state) and the AC8 clarification (a fresh browser or device starts with its own empty list and must still open the page). The rule now is:
+- The page renders the empty state without any region id and without calling `getDefaultDeps()`.
+- The region lookup (`getDefaultDeps()`) runs only inside the fetch effect, and only when there are ids to fetch.
+- A missing region id is not a crash. It is handled as a load error with the retry control (see `loadNeededProducts`), and the stored list stays unchanged.
+
 Existing files this story reads but does not change:
 - `storefront/src/lib/compare/use-compare.tsx` (Story 1): `useCompare(store?)` returns `{ ids, has, add, remove, clear }`. `ids` keeps the same reference until the list changes.
 - `storefront/src/lib/compare/compare-store.ts` (Story 1): the `CompareStore` type, `createCompareStore` and the shared `compareStore`.
@@ -46,39 +51,42 @@ Exports: `ComparePage` as a named export and as the default export, because rout
 
 Signature: `ComparePage({ deps }: ComparePageProps): JSX.Element`. The file is new, so it has no existing callers. The storefront router mounts it with no props, and `deps` is then `undefined`. Tests pass `deps`.
 
+**The component body must not call `getDefaultDeps()` and must not read a region id.** Deps are resolved lazily inside the effect (see `loadNeededProducts`). This is the change required by the PR review.
+
 State and references:
-- `const config = deps ?? getDefaultDeps()`.
 - `const { ids, remove, clear } = useCompare(deps?.store)`. With no store, the shared `compareStore` is used.
 - `const [loaded, setLoaded] = useState<Record<string, CompareProductView>>({})`. This is the product data fetched in this page session, keyed by id.
 - `const [error, setError] = useState(false)`.
 - `const [attempt, setAttempt] = useState(0)`. The retry control increments it.
 - `const loadedRef = useRef(loaded)`, set to `loaded` on every render. The effect reads it so it does not depend on `loaded`.
+- `const depsRef = useRef(deps)`, set to `deps` on every render. The effect reads it so it does not depend on `deps`.
 
 Derived values on each render:
 - `rows = ids.map((id) => loaded[id]).filter(Boolean)`. Rows follow the order of `ids`, not the fetch order.
 - `pending = ids.some((id) => !(id in loaded))`.
 
 Render, in this order:
-1. `ids.length === 0`: render the empty-state block. It has the text "No products selected for comparison. Use the Compare button on a product to add it." and no `article` elements. No Clear All control. The wording is a design choice and does not change any criterion.
+1. `ids.length === 0`: render the empty-state block. It has the text "No products selected for comparison. Use the Compare button on a product to add it." and no `article` elements. No Clear All control. The wording is a design choice and does not change any criterion. This branch needs no region, no deps and no network, so it renders on the server, in a fresh browser, and with no `region_id` stored.
 2. Otherwise render a heading, a "Clear All" `<button type="button">` that calls `clear`, and then:
    - if `error`: one `<div role="alert">` with the text "We could not load the comparison. Try again." and a "Try again" `<button type="button">` that calls `setAttempt((n) => n + 1)`. Any columns already loaded still render below it.
    - else if `pending && rows.length === 0`: a `<p role="status">` with the text "Loading comparison…". The empty state is not shown here.
    - one `<CompareColumn>` per row, inside a flex or grid container, so the products sit side by side.
 
-The first client render has `ids` empty, because Story 1's hook returns the empty list until the client reads storage. The page shows the empty state, and the real list appears after hydration. There is no hydration mismatch. Customers may see the empty state flash once (HLD Risk 6).
+The first client render has `ids` empty, because Story 1's hook returns the empty list until the client reads storage. The page shows the empty state, and the real list appears after hydration. There is no hydration mismatch. Customers may see the empty state flash once (HLD Risk 6). Effects do not run during server rendering, so the lazy deps lookup never runs on the server.
 
 #### Function: `loadNeededProducts` (effect inside `ComparePage`)
 
 A `useEffect` with the dependency list `[ids, attempt]`. It is defined inline and not exported.
 
 1. Set `needed = ids.filter((id) => !(id in loadedRef.current))`.
-2. If `needed` is empty, call `setError(false)` and return. Nothing is requested. This covers an empty list, a removal by the customer, and the removal of missing ids, so none of them causes a new request.
-3. Set `cancelled = false`, call `setError(false)`, and call `config.fetchProducts ?? fetchCompareProducts` with `needed` and `{ regionId: config.regionId, client: config.client, publishableKey: config.publishableKey }`.
-4. On success, if not `cancelled`:
+2. If `needed` is empty, call `setError(false)` and return. Nothing is requested and `getDefaultDeps()` is not called. This covers an empty list, a removal by the customer, and the removal of missing ids, so none of them causes a new request or a region lookup.
+3. Set `cancelled = false` and call `setError(false)`.
+4. Resolve the deps now, inside a `try`: `const config = depsRef.current ?? getDefaultDeps()`. This is the only place `getDefaultDeps()` is called. If it throws (for example no region id is stored), go to step 6. Do not let the exception escape the effect.
+5. Call `config.fetchProducts ?? fetchCompareProducts` with `needed` and `{ regionId: config.regionId, client: config.client, publishableKey: config.publishableKey }`. On success, if not `cancelled`:
    - call `setLoaded((prev) => ({ ...prev, ...Object.fromEntries(products.map((p) => [p.id, p])) }))`;
    - call `remove(id)` for each id in `missingIds`. This frees the slot and keeps no dead id in storage. It shows no error for the rest of the list (HLD ADR-6).
-5. On rejection, if not `cancelled`: call `setError(true)`. Do not call `remove`. The stored list stays unchanged.
-6. The cleanup function sets `cancelled = true`, so a response for an older `ids` value is ignored.
+6. On rejection, or when step 4 threw, if not `cancelled`: call `setError(true)`. Do not call `remove`. The stored list stays unchanged.
+7. The cleanup function sets `cancelled = true`, so a response for an older `ids` value is ignored.
 
 #### Function: `CompareColumn`
 
@@ -106,13 +114,18 @@ Signature: `formatPrice(price: CompareProductPrice | null): string` (internal, n
 
 Signature: `getDefaultDeps(): ComparePageDeps` (internal, not exported).
 
-This is the single place that connects the page to the real storefront. It returns the storefront's current region id, the SDK's `sdk.store.product` as `client`, and the publishable key if the SDK is not already configured with it. Nothing about them is visible in the repo tree, so the developer must write it against the real storefront. Verify the region source in the storefront and the client shape in `packages/core/js-sdk`. Do not invent a region id. Without one, `calculated_price` is empty and every price shows "Price not available" (HLD Risk 4). Tests never call it.
+This is the single place that connects the page to the real storefront. It returns the storefront's current region id, the SDK's `sdk.store.product` as `client`, and the publishable key if the SDK is not already configured with it. Nothing about them is visible in the repo tree, so the developer must write it against the real storefront. Verify the region source in the storefront (for example a stored `region_id` read through `readRegionId()`) and the client shape in `packages/core/js-sdk`. Do not invent a region id.
+
+- It may throw when no region id is available, including when `window` is undefined. That is allowed because it is called only from the effect, only when there are ids to fetch, and inside a `try`. The page then shows the load error with the retry control (HLD Risk 4: without a region, prices would be empty, so the page does not fetch without one).
+- It must never be called from the component body or from the empty-state path.
+- Tests for the default path stub it by leaving `deps` undefined with no stored region (see test 12). Other tests pass `deps` and never reach it.
 
 ### `storefront/src/__tests__/compare-page.spec.tsx` (new)
 
-Covers the 11 tests in the breakdown Verification Approach. They are listed, with their mapping to acceptance criteria, under `## Tests`. The file sits outside `pages/`, so a router does not treat it as a route. Adjust to the storefront's test layout.
+Covers the 13 tests listed under `## Tests`. The file sits outside `pages/`, so a router does not treat it as a route. Adjust to the storefront's test layout.
 - The loader is replaced by a `jest.fn` passed through `deps.fetchProducts`. It answers from a small catalog object, so ids outside the catalog come back as `missingIds`.
-- The store is a real `createCompareStore` on a fake storage object, passed through `deps.store`. No browser `localStorage` is touched.
+- The store is a real `createCompareStore` on a fake storage object, passed through `deps.store`. No browser `localStorage` is touched by the `deps` tests.
+- Tests 12 and 13 render the page with no `deps` and with an empty `localStorage` (no `region_id`). They use the shared `compareStore`, cleared in `beforeEach`.
 - Product-view helpers and the setup helper sit at the top of the file.
 
 ### Not touched
@@ -136,7 +149,7 @@ export type ComparePageDeps = {
 }
 
 export type ComparePageProps = {
-  deps?: ComparePageDeps // default: getDefaultDeps()
+  deps?: ComparePageDeps // default: resolved lazily by getDefaultDeps(), only when ids need fetching
 }
 
 export function ComparePage(props: ComparePageProps): JSX.Element
@@ -175,6 +188,8 @@ export type CompareProductView = {
 
 - **Source of truth:** the list is `ids` from Story 1. The page keeps only a cache of fetched product views. It never writes the list except through `remove` and `clear`.
 - **Display order:** columns follow `ids`, found in the cache by id. The fetch order does not matter. An id not yet in the cache gets no column.
+- **Deps are lazy (PR review):** `getDefaultDeps()` and the region lookup run only inside the effect, only when `needed` is not empty. The empty state, the first client render, server rendering and a fresh browser with no stored region therefore never touch a region id. This keeps AC4 and the AC8 clarification true.
+- **No region while ids exist:** if the list holds ids but no region can be found, `getDefaultDeps()` throws inside the effect's `try`. The page shows the one error message with the retry control and does not call `remove`, so the customer's list is kept. It does not crash.
 - **Fetch only what is missing:** the effect requests only the ids that are not in the cache.
   - A removal by the customer needs no request, because the remaining ids are all cached.
   - The `remove` calls for missing ids change `ids`, and the effect runs again and finds nothing to fetch, so there is no request loop.
@@ -191,7 +206,7 @@ export type CompareProductView = {
 
 ## Tests
 
-There are 11 tests, matching the breakdown Verification Approach count for this story. All are in `storefront/src/__tests__/compare-page.spec.tsx`. The runner here is jest with `@testing-library/react`, `@testing-library/user-event` and `@testing-library/jest-dom` from the root `package.json`. Verify the storefront runner, the jsdom setup and that the jest-dom matchers are registered (`toBeInTheDocument`, `toHaveAttribute`). Only the docblock and `jest.fn` would change under vitest.
+There are 13 tests, all in `storefront/src/__tests__/compare-page.spec.tsx`. Tests 1 to 11 are the original 11 from the breakdown. Tests 12 and 13 are added for the PR review fix and clarify AC4 and the AC8 clarification. They add no new acceptance criterion. The runner here is jest with `@testing-library/react`, `@testing-library/user-event` and `@testing-library/jest-dom` from the root `package.json`. Verify the storefront runner, the jsdom setup and that the jest-dom matchers are registered (`toBeInTheDocument`, `toHaveAttribute`). Only the docblock and `jest.fn` would change under vitest.
 
 Mapping of tests to this story's acceptance criteria and to the ticket ACs:
 
@@ -208,10 +223,12 @@ Mapping of tests to this story's acceptance criteria and to the ticket ACs:
 | 9 | Clear All empties the list and storage, and the page shows the empty state | 9 | AC7 |
 | 10 | A failed request shows one error message with a retry control, and the stored list is unchanged | 6 (error path, HLD ADR-6) | AC5 |
 | 11 | Mounting the page again on the same storage shows the same products in the same order (reload keeps the selection) | 10 | AC8 |
+| 12 | With default props (no `deps`), an empty list and no stored region, the page shows the empty state and does not throw | 2 | AC4, AC8 (fresh browser) |
+| 13 | With default props and ids in the list but no stored region, the page shows the error with a retry control, does not throw, and keeps the stored list | 6 (error path) | AC5, AC8 |
 
 Planner focus cases:
 - **Fifth product:** test 8 checks `add("e")` returns `limit_reached` and leaves the list at 4. Story 1 tests 2 and 4 and Story 3 tests 3 and 5 also cover it where the logic and the button live.
-- **Repeated add:** the add and duplicate logic belongs to Stories 1 and 3 (Story 1 tests 3 and 4, Story 3 tests 4 and 5). This page adds no add logic, so it has no separate repeated-add test. This keeps the agreed count of 11.
+- **Repeated add:** the add and duplicate logic belongs to Stories 1 and 3 (Story 1 tests 3 and 4, Story 3 tests 4 and 5). This page adds no add logic, so it has no separate repeated-add test.
 - **Reload that keeps the selection:** test 11.
 - **Ticket AC1:** Story 3 owns the Compare button.
 
@@ -222,7 +239,10 @@ Planner focus cases:
 import { render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { COMPARE_STORAGE_KEY } from "../lib/compare/constants"
-import { createCompareStore } from "../lib/compare/compare-store"
+import {
+  compareStore,
+  createCompareStore,
+} from "../lib/compare/compare-store"
 import { CompareProductView } from "../lib/compare/fetch-compare-products"
 import { ComparePage } from "../pages/compare/index"
 
@@ -470,6 +490,38 @@ describe("ComparePage", () => {
       "Title p2",
       "Title p1",
     ])
+  })
+
+  describe("default props with no stored region (PR review fix)", () => {
+    beforeEach(() => {
+      window.localStorage.clear()
+      compareStore.clear()
+    })
+
+    it("shows the empty state and does not throw when the list is empty and no region is stored", () => {
+      // No deps and no region_id in localStorage: a fresh browser or device.
+      expect(() => render(<ComparePage />)).not.toThrow()
+
+      expect(screen.getByText(/no products selected/i)).toBeInTheDocument()
+      expect(columns()).toHaveLength(0)
+      expect(screen.queryByRole("alert")).toBeNull()
+    })
+
+    it("shows the error with a retry control, does not throw and keeps the list when ids exist but no region is stored", async () => {
+      compareStore.add("p1")
+      compareStore.add("p2")
+      const stored = window.localStorage.getItem(COMPARE_STORAGE_KEY)
+
+      expect(() => render(<ComparePage />)).not.toThrow()
+
+      expect(await screen.findAllByRole("alert")).toHaveLength(1)
+      expect(
+        screen.getByRole("button", { name: /try again/i })
+      ).toBeInTheDocument()
+      expect(columns()).toHaveLength(0)
+      expect(compareStore.getIds()).toEqual(["p1", "p2"])
+      expect(window.localStorage.getItem(COMPARE_STORAGE_KEY)).toBe(stored)
+    })
   })
 })
 ```

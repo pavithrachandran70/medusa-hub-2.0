@@ -12,6 +12,8 @@ This story lets customers add a product to the comparison list from a product ca
 - The two existing files (product card, product detail page) are not in the visible tree, so this LLD cannot name their paths. Before starting, search the repo for the product card component and the product detail page, and use their real paths. If a storefront exists outside the visible tree, keep the same sub-paths under its real root. If none exists in `medusa-appli`, this story is blocked (HLD Risk 1).
 - The framework is assumed to be React with `.tsx`, as in `packages/admin/dashboard`. Verify this in the storefront root.
 
+**Clarification from PR review (comment 4800553007).** The review found a crash on the comparison page. `ComparePage` called `getDefaultDeps()` before rendering, and `getDefaultDeps()` threw when no `region_id` was in `localStorage` or when `window` was undefined (server rendering). With an empty list the page then crashed instead of showing the empty state (AC4), and a fresh browser or device could not open the page (AC8 clarification). That code is in Story 04 and is fixed there: the region lookup must happen only when there are ids to fetch, and the empty state must render without a region. This story is affected in one way only. `CompareButton` must never depend on a region id, on the network, or on `getDefaultDeps()`, so it renders and works with an empty list, in a fresh browser, and during server rendering. See the Algorithm notes.
+
 Existing files this story reads but does not change:
 - `storefront/src/lib/compare/use-compare.tsx` (Story 1): `useCompare()` returns `{ ids, has, add, remove, clear }`.
 - `storefront/src/lib/compare/constants.ts` (Story 1): `COMPARE_LIMIT`.
@@ -30,9 +32,9 @@ Existing files this story reads but does not change:
 
 ### `storefront/src/components/compare/compare-button.tsx` (new)
 
-The Compare button, used on the card and on the detail page. It holds no list logic. It calls `add` and `has` from `useCompare` and shows the result.
+The Compare button, used on the card and on the detail page. It holds no list logic. It calls `add` and `has` from `useCompare` and shows the result. It needs no region id, no product fetch and no deps object, so it cannot fail for the reason found in the PR review.
 
-Imports: `useState` from `react`, `COMPARE_LIMIT` from `../../lib/compare/constants`, `useCompare` from `../../lib/compare/use-compare`. Adjust the relative paths or alias to the storefront's convention.
+Imports: `useState` from `react`, `COMPARE_LIMIT` from `../../lib/compare/constants`, `useCompare` from `../../lib/compare/use-compare`. Adjust the relative paths or alias to the storefront's convention. Do not import `getDefaultDeps`, `fetchCompareProducts` or anything from `storefront/src/pages/compare/index.tsx`.
 
 #### Function: `CompareButton`
 
@@ -87,12 +89,12 @@ Adds test 7 from `## Tests`, in the same way as the card test.
 
 ### `storefront/src/components/compare/__tests__/compare-button.spec.tsx` (new)
 
-Covers tests 1 to 5 of the breakdown Verification Approach: the label and state, a click that adds, the limit message, a duplicate click, and a duplicate click at 4. It renders the real `CompareButton` against the shared `compareStore` from Story 1 on jsdom's `localStorage`. It resets that store in `beforeEach`. The test code is under `## Tests`.
+Covers tests 1 to 5 of the breakdown Verification Approach: the label and state, a click that adds, the limit message, a duplicate click, and a duplicate click at 4. It renders the real `CompareButton` against the shared `compareStore` from Story 1 on jsdom's `localStorage`. It resets that store in `beforeEach`. Test 1 renders the button with an empty list and no region stored, which shows the button needs neither. The test code is under `## Tests`.
 
 ### Not touched
 
 - `storefront/src/lib/compare/*` (Stories 1 and 2): the add, limit and duplicate logic stays where it is.
-- `storefront/src/pages/compare/index.tsx` (Story 4).
+- `storefront/src/pages/compare/index.tsx` (Story 04): the fix for the review comment (region lookup only when there are ids to fetch, empty state without a region) is made there, not in this story.
 - `packages/medusa`, `packages/modules/*`, `packages/core/*`, `integration-tests/*`: no backend change.
 - Root `package.json`, `jest.config.js`, `define_jest_config.js`: unchanged. Root `package.json` lists `@testing-library/react`, `@testing-library/user-event` and `jsdom`. The root jest transform in `define_jest_config.js` matches only `.ts` and `.js` files, so the `.tsx` tests need the storefront's own runner. Verify how the storefront runs `.tsx` tests and do not guess.
 
@@ -140,6 +142,7 @@ export const COMPARE_LIMIT = 4
 - **Click handling:** `preventDefault` and `stopPropagation` keep a click on Compare from opening a link that wraps the card.
 - **One button per product:** the list holds ids only, so the same `CompareButton` works on the card and on the detail page. Both use the shared store, so the state agrees across them.
 - **Server rendering:** nothing in the button reads `localStorage`. All reads go through Story 1's hook.
+- **No region or network dependency (PR review clarification):** the button works only from the product id and the shared store. It never reads a region id, never calls the store API, and never calls `getDefaultDeps()`. A fresh browser or device with an empty list, no stored region, or server rendering therefore renders the button and adds products without any error. This keeps AC1, AC2 and the AC8 clarification true on cards and detail pages even if the comparison page has not been opened.
 
 ## Tests
 
@@ -149,7 +152,7 @@ Mapping of tests to this story's acceptance criteria and to the ticket ACs:
 
 | # | Test | File | Story AC | Ticket AC |
 |---|---|---|---|---|
-| 1 | Shows the Compare label and the not-added state when the id is not in the list (the state before an add) | `compare-button.spec.tsx` | 3 (precondition) | AC1, AC2 |
+| 1 | Shows the Compare label and the not-added state when the id is not in the list (the state before an add), with an empty list and no stored region | `compare-button.spec.tsx` | 3 (precondition) | AC1, AC2 |
 | 2 | A click adds the product and shows the added state | `compare-button.spec.tsx` | 3 | AC2 |
 | 3 | With 4 other products listed, a click on a fifth leaves the list unchanged and shows the limit message | `compare-button.spec.tsx` | 4 | AC2 |
 | 4 | A click on a product already in the list leaves the list unchanged and shows no message | `compare-button.spec.tsx` | 5 | AC3 |
@@ -161,7 +164,7 @@ The planner's cases are covered as follows:
 - **Fifth product:** test 3.
 - **Repeated add:** tests 4 and 5.
 - **Reload that keeps the selection (ticket AC8):** this story adds no storage code, so it is not tested here. Story 1 test 7 and Story 4 test 11 own it.
-- **Ticket AC4 to AC8:** the comparison page and storage belong to Stories 1, 2 and 4.
+- **Ticket AC4 to AC8:** the comparison page and storage belong to Stories 1, 2 and 4. The empty-list and no-region crash from the PR review is covered by a Story 04 test.
 
 `storefront/src/components/compare/__tests__/compare-button.spec.tsx` (tests 1 to 5):
 
@@ -183,6 +186,8 @@ describe("CompareButton", () => {
   })
 
   it("shows the Compare label and the not-added state when the id is not in the list", () => {
+    // localStorage is empty here: no compare list and no region id.
+    // The button must render without either.
     render(<CompareButton productId="prod_1" />)
 
     const button = getButton()
@@ -274,5 +279,5 @@ it("renders a Compare button for its product", () => {
 
 ## Out of Scope
 
-- The comparison page and its remove and Clear All controls: Story 4.
+- The comparison page and its remove and Clear All controls: Story 4. This includes the fix for review comment 4800553007: `getDefaultDeps()` and the region lookup must run only when there are ids to fetch, and the empty state must render without a region.
 - Changing the add, limit or duplicate logic: Story 1.

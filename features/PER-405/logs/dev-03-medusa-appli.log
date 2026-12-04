@@ -13,3 +13,19 @@ The Compare button is in place and its five tests pass. The product card and the
 **Tests**
 
 `CompareButton`: 5 passed. The storefront has no test runner of its own, and the root Jest transform does not compile `.tsx`, so these ran with a temporary jsdom config. The root `package.json`, `jest.config.js`, and `define_jest_config.js` were left unchanged.
+I'll start by reading the story and the code context so the region lookup only runs when there are products to compare.
+The review crash is a region lookup that must not run for an empty compare list. I'll find the storefront, product card, and detail page, then keep the Compare button free of that lookup.
+The comparison page looks up a region before it knows whether the list is empty, so a fresh browser crashes instead of showing the empty state. I'll resolve the region only when there are products to load. The Compare button already stays off that path.
+The comparison page now shows its empty state without a stored region. A fresh browser or a server render no longer crashes when the list is empty.
+
+`ComparePage` was calling `getDefaultDeps()` on every render. That lookup throws when `region_id` is missing from `localStorage`, and it also throws while rendering on the server because `window` is undefined. The region and the store client are resolved only after the page has product ids to fetch. With an empty list, the page renders the empty-state message and no columns.
+
+The Compare button never reads a region, calls the store API, or uses `getDefaultDeps()`. There is no product card or product detail page in this repo, so the button is not mounted on those screens.
+
+Storefront compare tests: 4 suites, 45 tests, all passed.
+
+Files changed:
+
+- `storefront/src/pages/compare/index.tsx`
+- `storefront/src/__tests__/compare-page.spec.tsx`
+- `storefront/src/components/compare/__tests__/compare-button.spec.tsx`

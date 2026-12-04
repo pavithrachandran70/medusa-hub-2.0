@@ -1,0 +1,18 @@
+{
+  "comment_ids": [
+    "4800553007"
+  ],
+  "tier": "moderate",
+  "stories": [
+    "03-medusa-appli",
+    "04-medusa-appli"
+  ],
+  "items": [
+    {
+      "comment_id": "4800553007",
+      "repo": "medusa-appli",
+      "path": "storefront/src/pages/compare/index.tsx",
+      "tier": "moderate"
+    }
+  ]
+}

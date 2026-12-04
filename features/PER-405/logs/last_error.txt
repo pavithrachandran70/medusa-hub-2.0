@@ -1,0 +1,1 @@
+2026-12-04T13:45:37.373137+00:00 test_architect: BadRequestError: Error code: 400 - {'type': 'error', 'error': {'type': 'invalid_request_error', 'message': 'This model does not support assistant message prefill. The conversation must end with a user message.'}, 'request_id': 'req_011ChgncHtvRhkeEomue6aAj'}
